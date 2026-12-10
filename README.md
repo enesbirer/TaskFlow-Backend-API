@@ -95,16 +95,31 @@ src/middleware/logger.js, API'ye gelen her istekte HTTP metodunu, istek yolunu v
 
 Koleksiyonda baseUrl değişkeni http://localhost:3000 olarak tanımlıdır. POST isteği başarılı olduğunda dönen görev kimliği taskId değişkenine otomatik kaydedilir; sonraki istekler bu değeri kullanır.
 
-### Teslim ekran görüntüleri
+## Postman Test Ekran Görüntüleri
 
-Postman test kanıtlarını screenshots/postman/ klasörüne ekleyin. Her CRUD işleminin başarılı durum kodunu ve yanıtını gösterecek şekilde şu dosya adları kullanılabilir:
+Aşağıdaki ekran görüntüleri Postman üzerinden alınmıştır. Dört işlem doğru HTTP metodu ve başarılı yanıt koduyla görüntülenmektedir.
 
-- 01-gorev-olusturma.png
-- 02-gorevleri-listeleme.png
-- 03-gorev-detayi.png
-- 04-gorev-guncelleme.png
-- 05-gorev-silme.png
+### 1. Görev oluşturma — POST /api/tasks (201 Created)
 
+![Görev oluşturma - 201 Created](screenshots/postman/01-gorev-olusturma.png)
+
+### 2. Görevleri listeleme — GET /api/tasks (200 OK)
+
+![Görevleri listeleme - 200 OK](screenshots/postman/02-gorevleri-listeleme.png)
+
+### 3. Görev detayı — GET /api/tasks/:id (200 OK)
+
+![Görev detayı - 200 OK](screenshots/postman/03-gorev-detayi.png)
+
+### 4. Görev güncelleme — PUT /api/tasks/:id
+
+**Bu testin ekran görüntüsü yeniden alınmalıdır.** İlk yüklenen görüntüde sekme adı "Görev Güncelleme (PUT)" olmasına rağmen HTTP metodu alanında GET seçili. Bu nedenle görüntü başarılı bir PUT testi olarak kabul edilemez. Mevcut dosya bu karışıklığı belirtmek için `04-gorev-guncelleme-GET-secili.png` adıyla tutulmuştur. Postman'da metodu PUT olarak seçip isteği yeniden gönderdikten sonra doğru ekran görüntüsünü `04-gorev-guncelleme.png` adıyla ekleyin.
+
+[Mevcut ekran görüntüsünü görüntüle (GET seçili)](screenshots/postman/04-gorev-guncelleme-GET-secili.png)
+
+### 5. Görev silme — DELETE /api/tasks/:id (200 OK)
+
+![Görev silme - 200 OK](screenshots/postman/05-gorev-silme.png)
 ## Proje Dokümanları
 
 - [Proje Tanıtım Dokümanı](docs/Proje_Tanitimi.docx)
