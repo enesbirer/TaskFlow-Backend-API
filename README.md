@@ -1,108 +1,133 @@
-# TASKFLOW – Görev ve Proje Yönetim Sistemi REST API
+# TaskFlow – Görev ve Proje Yönetim Sistemi API
 
-TaskFlow, bir yazılım ekibindeki çalışanların görevlerini oluşturabilmesi, listeleyebilmesi, detaylarını görüntüleyebilmesi, güncelleyebilmesi ve silebilmesi için Node.js ve Express.js ile geliştirilmiş sade bir REST API uygulamasıdır. Görev verileri JSON dosyasında kalıcı olarak saklanır.
+TaskFlow, bir yazılım ekibindeki görevlerin oluşturulması, listelenmesi, görüntülenmesi, güncellenmesi ve silinmesi için geliştirilmiş bir REST API projesidir. Node.js ve Express.js kullanır; görev kayıtlarını veritabanı yerine JSON dosyasında saklar.
 
-## Kullanılan Teknolojiler
+## Özellikler
 
-- Node.js
-- Express.js
-- JavaScript
-- Node.js File System (`fs/promises`)
-- REST API & JSON
+- Görev oluşturma, listeleme, detay görüntüleme, güncelleme ve silme (CRUD)
+- Görev durumu ve önceliği tanımlama, görevleri sorumlu kişiye atama
+- JSON dosyası üzerinden kalıcı veri saklama
+- Her isteğin HTTP metodu, endpoint ve zaman bilgisini yazan Logger middleware
+- Temel hata ve HTTP durum kodu yönetimi
+
+## Teknolojiler
+
+- Node.js, Express.js ve JavaScript (CommonJS)
+- Node.js File System (fs/promises)
+- JSON ve Postman
 
 ## Gereksinimler
 
-- Node.js (v18 veya üzeri önerilir)
+- Node.js 18 veya üzeri
 - npm
 
-## Proje Klasör Yapısı
+## Kurulum
 
-```text
-TaskFlow/
-├── src/
-│   ├── controllers/
-│   │   └── taskController.js
-│   ├── routes/
-│   │   └── taskRoutes.js
-│   ├── middleware/
-│   │   └── logger.js
-│   ├── services/
-│   │   └── taskService.js
-│   ├── data/
-│   │   └── tasks.json
-│   └── app.js
-├── docs/
-│   └── Proje_Tanitimi.docx
-├── postman/
-│   └── TaskFlow.postman_collection.json
-├── screenshots/
-│   └── postman/
-├── server.js
-├── package.json
-├── .gitignore
-└── README.md
-```
+Depoyu bilgisayarınıza indirin veya klonlayın:
 
-## Kurulum ve Çalıştırma
+    git clone https://github.com/enesbirer/TaskFlow-Backend-API.git
+    cd TaskFlow-Backend-API
+    npm install
+    npm start
 
-1. Proje dizinine geçin ve bağımlılıkları yükleyin:
+Sunucu varsayılan olarak http://localhost:3000 adresinde çalışır. Port, PORT ortam değişkeni üzerinden değiştirilebilir.
 
-```bash
-npm install
-```
+## API Uç Noktaları
 
-2. Sunucuyu başlatın:
+Temel adres: http://localhost:3000/api/tasks
 
-```bash
-npm start
-```
+| Method | Endpoint | Açıklama | Başarılı yanıt |
+|---|---|---|---|
+| POST | /api/tasks | Yeni görev oluşturur. | 201 Created |
+| GET | /api/tasks | Tüm görevleri listeler. | 200 OK |
+| GET | /api/tasks/:id | ID'ye göre görev detayını getirir. | 200 OK |
+| PUT | /api/tasks/:id | Mevcut görevi günceller. | 200 OK |
+| DELETE | /api/tasks/:id | Görevi siler. | 200 OK |
 
-Sunucu varsayılan olarak `http://localhost:3000` adresinde çalışır.
+Görev bulunamadığında ilgili detay, güncelleme veya silme isteği 404 Not Found döndürür. Geçersiz başlık, durum veya öncelik değerleri için 400 Bad Request kullanılır.
 
-## API Endpointleri
+### Örnek görev oluşturma isteği
 
-Tüm görev endpointleri `/api/tasks` altında yer alır:
+    POST /api/tasks
+    Content-Type: application/json
 
-| Metot | Endpoint | Açıklama | Başarılı Yanıt |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/tasks` | Yeni görev oluşturur | `201 Created` |
-| `GET` | `/api/tasks` | Tüm görevleri listeler | `200 OK` |
-| `GET` | `/api/tasks/:id` | ID'ye göre görev detayını getirir | `200 OK` |
-| `PUT` | `/api/tasks/:id` | Mevcut görevi günceller | `200 OK` |
-| `DELETE` | `/api/tasks/:id` | Belirtilen görevi siler | `200 OK` |
+    {
+      "title": "Backend API geliştirme",
+      "description": "TaskFlow görev yönetimi API'sinin hazırlanması",
+      "status": "pending",
+      "priority": "high",
+      "assignee": "Enes Birer"
+    }
 
-### Örnek `POST /api/tasks` İsteği
+### Görev veri modeli
 
-```json
-{
-  "title": "Backend API geliştirme",
-  "description": "TaskFlow görev yönetimi API'sinin hazırlanması",
-  "status": "pending",
-  "priority": "high",
-  "assignee": "Enes Birer"
-}
-```
+| Alan | Açıklama |
+|---|---|
+| id | Sistem tarafından oluşturulan benzersiz kimlik |
+| title | Görev başlığı (zorunlu) |
+| description | Görev açıklaması |
+| status | pending, in_progress veya completed |
+| priority | low, medium veya high |
+| assignee | Görevden sorumlu kişi |
+| createdAt | Oluşturulma zamanı |
+| updatedAt | Son güncellenme zamanı |
 
-### Örnek `PUT /api/tasks/:id` İsteği
+Başlık zorunludur. Durum belirtilmezse pending, öncelik belirtilmezse medium değeri atanır. Kimlik ve tarih alanları sunucu tarafından oluşturulur.
 
-```json
-{
-  "title": "TaskFlow API tamamlandı",
-  "description": "CRUD işlemleri düzenlendi",
-  "status": "completed",
-  "priority": "medium",
-  "assignee": "Enes Birer"
-}
-```
+## Veri Saklama
 
-### Durum ve Öncelik Seçenekleri
+Görevler src/data/tasks.json dosyasında tutulur. Uygulama yeniden başlatıldığında kayıtlar dosyadan okunur; CRUD işlemlerindeki değişiklikler aynı dosyaya yazılır.
 
-- **status:** `pending`, `in_progress`, `completed`
-- **priority:** `low`, `medium`, `high`
+## Logger Middleware
 
-## Postman Collection İçe Aktarma
+src/middleware/logger.js, API'ye gelen her istekte HTTP metodunu, istek yolunu ve ISO tarih-saat bilgisini konsola yazar.
 
-1. Postman uygulamasını açın ve sol üstteki **Import** butonuna tıklayın.
-2. `postman/TaskFlow.postman_collection.json` dosyasını seçip içe aktarın.
-3. Sunucunun `npm start` ile çalıştığından emin olun.
-4. İstekleri sırayla çalıştırın (`1. Görev Oluşturma` isteği oluşan görev ID'sini otomatik olarak `taskId` değişkenine kaydeder).
+Örnek log:
+
+    [2026-12-11T12:00:00.000Z] GET /api/tasks
+
+## Postman ile Test
+
+1. Postman'ı açın ve Import seçeneğine tıklayın.
+2. postman/TaskFlow.postman_collection.json dosyasını içe aktarın.
+3. Sunucunun npm start komutuyla çalıştığından emin olun.
+4. Koleksiyondaki istekleri sırayla çalıştırın: görev oluşturma (POST), listeleme (GET), detay (GET), güncelleme (PUT) ve silme (DELETE).
+
+Koleksiyonda baseUrl değişkeni http://localhost:3000 olarak tanımlıdır. POST isteği başarılı olduğunda dönen görev kimliği taskId değişkenine otomatik kaydedilir; sonraki istekler bu değeri kullanır.
+
+### Teslim ekran görüntüleri
+
+Postman test kanıtlarını screenshots/postman/ klasörüne ekleyin. Her CRUD işleminin başarılı durum kodunu ve yanıtını gösterecek şekilde şu dosya adları kullanılabilir:
+
+- 01-gorev-olusturma.png
+- 02-gorevleri-listeleme.png
+- 03-gorev-detayi.png
+- 04-gorev-guncelleme.png
+- 05-gorev-silme.png
+
+## Proje Dokümanları
+
+- [Proje Tanıtım Dokümanı](docs/Proje_Tanitimi.docx)
+- [API ve Veri Modeli Tasarımı](docs/API_Tasarimi.md)
+- [Postman Koleksiyonu](postman/TaskFlow.postman_collection.json)
+
+## Klasör Yapısı
+
+    TaskFlow-Backend-API/
+    ├── src/
+    │   ├── controllers/taskController.js
+    │   ├── data/tasks.json
+    │   ├── middleware/logger.js
+    │   ├── routes/taskRoutes.js
+    │   ├── services/taskService.js
+    │   └── app.js
+    ├── docs/
+    │   ├── API_Tasarimi.md
+    │   └── Proje_Tanitimi.docx
+    ├── postman/TaskFlow.postman_collection.json
+    ├── screenshots/postman/
+    ├── server.js
+    ├── package.json
+    ├── package-lock.json
+    ├── .gitignore
+    └── README.md
